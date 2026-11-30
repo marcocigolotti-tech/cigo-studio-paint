@@ -33,3 +33,6 @@ Righelli in pixel e guide orizzontali/verticali trascinabili. Guide bloccabili, 
 
 ## Miglioramento guide nei progetti (6.4.4)
 Le guide e le relative opzioni (visibilità, aggancio, blocco) vengono salvate nel file `.cigopaint` e ripristinate all'apertura. I progetti precedenti, privi di `guideState`, restano compatibili. Le guide continuano a non essere esportate nei PNG/JPG. Il numero versione visibile rimane invariato, come richiesto.
+
+## Aggiornamento interno 6.4.5
+Griglia regolabile 10–500 px, aggancio delle forme, salvataggio della griglia nel progetto e avviso privacy iniziale riapribile. Numero visibile invariato come richiesto.
