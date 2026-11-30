@@ -2,9 +2,19 @@
 // Le texture sono generate localmente, non usano immagini esterne.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function hash(n){let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)}
-export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
+export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
  const w=Math.max(.5,size*clamp(pressure,.1,1.8)*(tool==='pencil'?.34:tool==='marker'?1.4:1));
  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=w;
+ if(tool==='watercolor'){
+  const wet=clamp(water,0,1),f=clamp(flow,.01,1),g=clamp(grain,0,1),r=Math.max(.7,w*(.48+.22*wet)),d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/Math.max(1,r*.28)));
+  for(let i=0;i<=n;i++){const t=i/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
+   const alpha=clamp(opacity*(.035+.13*f)*(1-.68*wet),.005,.18);
+   const grad=ctx.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(.65,color);grad.addColorStop(1,color+'00');
+   ctx.globalAlpha=alpha;ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=color;const scale=paper==='rough'?.7:paper==='fine'?1.7:1;
+   for(let j=0;j<Math.min(100,Math.ceil(r*r*.4));j++){const seed=Math.floor(x*19+y*31+j*113),rr=Math.sqrt(hash(seed))*r,ang=hash(seed+11)*Math.PI*2,px=x+rr*Math.cos(ang),py=y+rr*Math.sin(ang);const tooth=hash(Math.floor(px*scale)*71+Math.floor(py*scale)*137);ctx.globalAlpha=alpha*g*tooth*.8;ctx.fillRect(px,py,1,1)}
+  }ctx.globalAlpha=1;return;
+ }
  if(tool==='eraser'){
   ctx.globalCompositeOperation='source-over';
   if(eraserMode==='normal'){
