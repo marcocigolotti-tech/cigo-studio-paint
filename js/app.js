@@ -65,6 +65,7 @@ for(const g of TOOL_GROUPS){
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tools'))closeToolMenus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeToolMenus()});
 setTool('brush');
+$('fillActivate')?.addEventListener('click',()=>setTool('fill'));
 function gridStep(){return Math.max(10,Math.min(500,Math.round(Number($('gridStep').value)||50)))}
 function pos(e){let r=overlay.getBoundingClientRect();const p={x:Math.max(0,Math.min(W,(e.clientX-r.left)*W/r.width)),y:Math.max(0,Math.min(H,(e.clientY-r.top)*H/r.height))};const q=window.CIGO_GUIDES?.snap(p,tool)||p;if(showGrid&&$('gridSnap').checked&&['line','arrow','rect','roundrect','ellipse'].includes(tool)){const step=gridStep();for(const axis of ['x','y'])if(q[axis]===p[axis])q[axis]=Math.max(0,Math.min(axis==='x'?W:H,Math.round(p[axis]/step)*step))}return q}
 function rect(a,b){let x=Math.round(Math.min(a.x,b.x)),y=Math.round(Math.min(a.y,b.y));return{x,y,w:Math.round(Math.abs(a.x-b.x)),h:Math.round(Math.abs(a.y-b.y))}}
