@@ -1,10 +1,10 @@
 
-import {strokeSegment} from './brushes.js?v=631';
+import {strokeSegment} from './brushes.js?v=660';
 import {pigmentStroke} from './pigment.js?v=624';
 import {validateProject} from './project.js?v=601';
 (()=>{'use strict';
 const $=id=>document.getElementById(id), stage=$('stage'),overlay=$('overlay'),ov=overlay.getContext('2d'),work=$('work');
-const TOOLS=[['brush','🖌 Pennello'],['pencil','✏️ Matita'],['marker','🖍 Pennarello'],['charcoal','⬛ Carboncino'],['pastel','🟣 Pastello'],['air','☁️ Aerografo'],['smudge','☝ Sfumino'],['mixer','🎨 Miscelatore'],['eraser','⌫ Gomma'],['line','／ Linea'],['arrow','➜ Freccia'],['rect','▭ Rettangolo'],['roundrect','▢ Angoli tondi'],['ellipse','◯ Ellisse'],['fill','▧ Secchiello'],['pick','◉ Contagocce'],['text','T Testo'],['select','▣ Seleziona'],['lasso','〰 Lazo libero'],['polygonLasso','⬠ Lazo poligonale'],['wand','✦ Bacchetta magica'],['move','✥ Sposta livello'],['hand','✋ Mano']];
+const TOOLS=[['brush','🖌 Pennello'],['watercolor','💧 Acquerello'],['pencil','✏️ Matita'],['marker','🖍 Pennarello'],['charcoal','⬛ Carboncino'],['pastel','🟣 Pastello'],['air','☁️ Aerografo'],['smudge','☝ Sfumino'],['mixer','🎨 Miscelatore'],['eraser','⌫ Gomma'],['line','／ Linea'],['arrow','➜ Freccia'],['rect','▭ Rettangolo'],['roundrect','▢ Angoli tondi'],['ellipse','◯ Ellisse'],['fill','▧ Secchiello'],['pick','◉ Contagocce'],['text','T Testo'],['select','▣ Seleziona'],['lasso','〰 Lazo libero'],['polygonLasso','⬠ Lazo poligonale'],['wand','✦ Bacchetta magica'],['move','✥ Sposta livello'],['hand','✋ Mano']];
 let W=1200,H=900,layers=[],active=0,tool='brush',zoom=1,history=[],historyIndex=-1,selection=null,clipboard=null,gesture=null,dirty=false,projectName='Senza titolo',showGrid=false,mirrorPaint=false,mirrorAxis='vertical',radialSectors=6,symCenter={x:600,y:450},movingSymCenter=false;
 let floating=null,floatDrag=null,polygonPoints=[],polygonHover=null;
 const MAX_HISTORY=12;let uid=0;
@@ -31,7 +31,7 @@ function flatten(){let c=canvas(),ctx=c.getContext('2d');layers.forEach(l=>{if(!
 function exportImage(type){let c=flatten();if(type==='image/jpeg'){let bg=canvas(),x=bg.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(c,0,0);c=bg}c.toBlob(b=>{if(b)download(b,baseName()+(type==='image/png'?'.png':'.jpg'));else alert('Esportazione non riuscita')},type,.92)}
 // Gruppi di strumenti: un pulsante per gruppo e un menu contestuale accessibile.
 const TOOL_GROUPS=[
- {id:'paint',label:'🖌 Pittura',tools:['brush','pencil','charcoal','pastel','marker','air']},
+ {id:'paint',label:'🖌 Pittura',tools:['brush','watercolor','pencil','charcoal','pastel','marker','air']},
  {id:'pigment',label:'🎨 Sfumature',tools:['smudge','mixer']},
  {id:'shapes',label:'▭ Forme',tools:['line','arrow','rect','roundrect','ellipse']},
  {id:'retouch',label:'◈ Ritocco',tools:['eraser','fill','pick']},
@@ -41,7 +41,7 @@ const TOOL_GROUPS=[
 const toolGroups=new Map(), toolButtons=new Map();
 let openGroup=null;
 function closeToolMenus(){for(const g of toolGroups.values()){g.menu.hidden=true;g.button.setAttribute('aria-expanded','false')}openGroup=null}
-function setTool(t){$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
+function setTool(t){$('waterOptions').hidden=t!=='watercolor';$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
  if(gesture)finishGesture(gesture.prev);
  if(!TOOLS.some(x=>x[0]===t))return;
  tool=t;document.body.classList.toggle('text-tool-active',t==='text');document.body.classList.toggle('pigment-tool-active',['smudge','mixer'].includes(t));document.body.classList.toggle('shape-tool-active',['rect','roundrect','ellipse'].includes(t));
@@ -87,7 +87,7 @@ function effectivePressure(e){
 function paintStroke(ctx,a,b,e){
  ctx.save();
  clipping(ctx);
- const options={tool,color:$('color').value,size:+$('size').value,opacity:gesture?.strokeCanvas?1:+$('opacity').value/100,hardness:+$('hardness').value/100,flow:+$('paintFlow').value/100,grain:+$('paintGrain').value/100,paper:$('paperTexture').value,pastelType:$('pastelType').value,pastelContact:$('pastelContact').value,tiltEffect:+$('penTilt').value/100,tiltX:e?.pointerType==='pen'?e.tiltX||0:0,eraserMode:$('eraserMode').value,tiltY:e?.pointerType==='pen'?e.tiltY||0:0,pressure:effectivePressure(e)};
+ const options={tool,water:+$('waterAmount').value/100,color:$('color').value,size:+$('size').value,opacity:gesture?.strokeCanvas?1:+$('opacity').value/100,hardness:+$('hardness').value/100,flow:+$('paintFlow').value/100,grain:+$('paintGrain').value/100,paper:$('paperTexture').value,pastelType:$('pastelType').value,pastelContact:$('pastelContact').value,tiltEffect:+$('penTilt').value/100,tiltX:e?.pointerType==='pen'?e.tiltX||0:0,eraserMode:$('eraserMode').value,tiltY:e?.pointerType==='pen'?e.tiltY||0:0,pressure:effectivePressure(e)};
  // Ogni trasformazione deve RIPETERE il deposito del pigmento: nella 6.3.3
  // veniva applicata la trasformazione ma non il disegno.
  const stamp=(flipX,flipY)=>{
@@ -98,7 +98,7 @@ function paintStroke(ctx,a,b,e){
   ctx.restore();
  };
  stamp(false,false);
- if(mirrorPaint&&['brush','pencil','charcoal','pastel','marker','air','eraser'].includes(tool)){
+ if(mirrorPaint&&['brush','watercolor','pencil','charcoal','pastel','marker','air','eraser'].includes(tool)){
   if(mirrorAxis==='vertical'||mirrorAxis==='both')stamp(true,false);
   if(mirrorAxis==='horizontal'||mirrorAxis==='both')stamp(false,true);
   if(mirrorAxis==='both')stamp(true,true);
@@ -203,7 +203,7 @@ for(const b of pressureButtons)b.addEventListener('click',()=>{
 });
 $('mousePressure').addEventListener('input',updateMousePressurePreset);
 updateMousePressurePreset();
-function pointerDown(e){if(tool==='polygonLasso'&&!movingSymCenter){if(e.button!==0)return;const p=pos(e);if(polygonPoints.length>=3&&(e.detail>=2||Math.hypot(p.x-polygonPoints[0].x,p.y-polygonPoints[0].y)<10/zoom)){closePolygon();return}if(!polygonPoints.length)selection=null;polygonPoints.push(p);polygonHover=p;drawOverlay();say('Lazo poligonale: aggiungi punti; Invio o clic sul primo punto per chiudere');return}if(movingSymCenter){if(e.button!==0&&e.pointerType==='mouse')return;overlay.setPointerCapture(e.pointerId);let q=pos(e);symCenter={x:Math.max(0,Math.min(W,q.x)),y:Math.max(0,Math.min(H,q.y))};gesture={kind:'sym-center',pointerId:e.pointerId};drawOverlay();return}if(e.button!==0&&e.pointerType==='mouse')return;let p=pos(e);if(tool==='wand'){magicSelect(p);return}if(tool==='pick'){let d=flatten().getContext('2d').getImageData(Math.min(W-1,p.x|0),Math.min(H-1,p.y|0),1,1).data;$('color').value='#'+[d[0],d[1],d[2]].map(x=>x.toString(16).padStart(2,'0')).join('');say('Colore prelevato');return}if(tool==='text'){const hit=textLayerAt(p);if(hit>=0){active=hit;layersUI();setTextControls(current().textData);say('Testo selezionato: doppio clic per modificarlo');return}if(current().locked){say('Livello bloccato');return}const t=prompt('Scrivi il testo (puoi modificarlo in seguito)');if(t&&t.trim()){const l=layer('Testo: '+t.trim().slice(0,25));l.textData={...textSettings(),text:t.slice(0,4000),x:p.x,y:p.y};drawTextLayer(l);layers.splice(active+1,0,l);active++;commit('Livello di testo aggiunto')}return}if(tool==='fill'){if(current().locked){say('Livello bloccato');return}try{if(floodFill(current().canvas,p.x,p.y,$('color').value))commit('Riempimento')}catch(err){alert('Riempimento non disponibile: '+err.message)}return}if(tool!=='hand'&&tool!=='select'&&tool!=='lasso'&&current().locked){say('Sblocca il livello per modificarlo');return}overlay.setPointerCapture(e.pointerId);gesture={kind:tool,pointerId:e.pointerId,strokeCanvas:null,strokeOpacity:1,pastelOverlay:$('pastelOverlay').value,start:p,prev:p,originX:work.scrollLeft,originY:work.scrollTop,clientX:e.clientX,clientY:e.clientY,base:null,moved:false,smudgeState:{pickup:null},mouseSpeed:0,mouseLastTime:e.timeStamp};if(tool==='lasso'){selection=null;gesture.points=[p];drawOverlay()}if(['smudge','mixer'].includes(tool)){pigmentMove(p,p)}if(tool==='move'){gesture.base=canvas();gesture.base.getContext('2d').drawImage(current().canvas,0,0)}if(['brush','pencil','charcoal','pastel','marker','air','eraser'].includes(tool)){gesture.strokeCanvas=canvas();gesture.strokeOpacity=tool==='eraser'&&$('eraserMode').value==='normal'?1:+$('opacity').value/100;paintStroke(gesture.strokeCanvas.getContext('2d'),p,p,e);previewStroke()}}
+function pointerDown(e){if(tool==='polygonLasso'&&!movingSymCenter){if(e.button!==0)return;const p=pos(e);if(polygonPoints.length>=3&&(e.detail>=2||Math.hypot(p.x-polygonPoints[0].x,p.y-polygonPoints[0].y)<10/zoom)){closePolygon();return}if(!polygonPoints.length)selection=null;polygonPoints.push(p);polygonHover=p;drawOverlay();say('Lazo poligonale: aggiungi punti; Invio o clic sul primo punto per chiudere');return}if(movingSymCenter){if(e.button!==0&&e.pointerType==='mouse')return;overlay.setPointerCapture(e.pointerId);let q=pos(e);symCenter={x:Math.max(0,Math.min(W,q.x)),y:Math.max(0,Math.min(H,q.y))};gesture={kind:'sym-center',pointerId:e.pointerId};drawOverlay();return}if(e.button!==0&&e.pointerType==='mouse')return;let p=pos(e);if(tool==='wand'){magicSelect(p);return}if(tool==='pick'){let d=flatten().getContext('2d').getImageData(Math.min(W-1,p.x|0),Math.min(H-1,p.y|0),1,1).data;$('color').value='#'+[d[0],d[1],d[2]].map(x=>x.toString(16).padStart(2,'0')).join('');say('Colore prelevato');return}if(tool==='text'){const hit=textLayerAt(p);if(hit>=0){active=hit;layersUI();setTextControls(current().textData);say('Testo selezionato: doppio clic per modificarlo');return}if(current().locked){say('Livello bloccato');return}const t=prompt('Scrivi il testo (puoi modificarlo in seguito)');if(t&&t.trim()){const l=layer('Testo: '+t.trim().slice(0,25));l.textData={...textSettings(),text:t.slice(0,4000),x:p.x,y:p.y};drawTextLayer(l);layers.splice(active+1,0,l);active++;commit('Livello di testo aggiunto')}return}if(tool==='fill'){if(current().locked){say('Livello bloccato');return}try{if(floodFill(current().canvas,p.x,p.y,$('color').value))commit('Riempimento')}catch(err){alert('Riempimento non disponibile: '+err.message)}return}if(tool!=='hand'&&tool!=='select'&&tool!=='lasso'&&current().locked){say('Sblocca il livello per modificarlo');return}overlay.setPointerCapture(e.pointerId);gesture={kind:tool,pointerId:e.pointerId,strokeCanvas:null,strokeOpacity:1,pastelOverlay:$('pastelOverlay').value,start:p,prev:p,originX:work.scrollLeft,originY:work.scrollTop,clientX:e.clientX,clientY:e.clientY,base:null,moved:false,smudgeState:{pickup:null},mouseSpeed:0,mouseLastTime:e.timeStamp};if(tool==='lasso'){selection=null;gesture.points=[p];drawOverlay()}if(['smudge','mixer'].includes(tool)){pigmentMove(p,p)}if(tool==='move'){gesture.base=canvas();gesture.base.getContext('2d').drawImage(current().canvas,0,0)}if(['brush','watercolor','pencil','charcoal','pastel','marker','air','eraser'].includes(tool)){gesture.strokeCanvas=canvas();gesture.strokeOpacity=tool==='eraser'&&$('eraserMode').value==='normal'?1:+$('opacity').value/100;paintStroke(gesture.strokeCanvas.getContext('2d'),p,p,e);previewStroke()}}
 function pointerMove(e){if(tool==='polygonLasso'&&polygonPoints.length&&!floating){polygonHover=pos(e);drawOverlay();return}if(!gesture||e.pointerId!==gesture.pointerId)return;let p=pos(e),g=gesture;g.moved=true;
  if(e.pointerType==='mouse'&&['pencil','charcoal','pastel'].includes(tool)){
   const dt=Math.max(1,Math.min(100,e.timeStamp-(g.mouseLastTime??e.timeStamp)));
@@ -211,7 +211,7 @@ function pointerMove(e){if(tool==='polygonLasso'&&polygonPoints.length&&!floatin
   g.mouseSpeed=(g.mouseSpeed??0)*.48+instantaneous*.52;
   g.mouseLastTime=e.timeStamp;
  }
- if(g.kind==='sym-center'){symCenter={x:Math.max(0,Math.min(W,p.x)),y:Math.max(0,Math.min(H,p.y))};drawOverlay();return}if(tool==='hand'){work.scrollLeft=g.originX-(e.clientX-g.clientX);work.scrollTop=g.originY-(e.clientY-g.clientY)}else if(['brush','pencil','charcoal','pastel','marker','air','eraser'].includes(tool)){
+ if(g.kind==='sym-center'){symCenter={x:Math.max(0,Math.min(W,p.x)),y:Math.max(0,Math.min(H,p.y))};drawOverlay();return}if(tool==='hand'){work.scrollLeft=g.originX-(e.clientX-g.clientX);work.scrollTop=g.originY-(e.clientY-g.clientY)}else if(['brush','watercolor','pencil','charcoal','pastel','marker','air','eraser'].includes(tool)){
  const strength=+ $('strokeStabilizer').value/100;
  // Smussa solo gli eventi intermedi. Il punto finale viene raggiunto al rilascio.
  const target=strength?{x:g.prev.x+(p.x-g.prev.x)*(1-strength*.82),y:g.prev.y+(p.y-g.prev.y)*(1-strength*.82)}:p;
@@ -219,7 +219,7 @@ function pointerMove(e){if(tool==='polygonLasso'&&polygonPoints.length&&!floatin
  p=target;previewStroke()
 }else if(['smudge','mixer'].includes(tool)){pigmentMove(g.prev,p)}else if(tool==='lasso'){g.points.push(p);drawOverlay();traceLasso(ov,g.points,false);ov.save();ov.strokeStyle='#1685d5';ov.lineWidth=2;ov.stroke();ov.restore()}else if(tool==='select'){drawOverlay(rect(g.start,p))}else if(tool==='move'){let ctx=current().canvas.getContext('2d');ctx.clearRect(0,0,W,H);ctx.drawImage(g.base,p.x-g.start.x,p.y-g.start.y);if(current().textData){current().textData.x+=p.x-g.prev.x;current().textData.y+=p.y-g.prev.y}}else if(['line','arrow','rect','roundrect','ellipse'].includes(tool)){drawOverlay();ov.save();drawShape(ov,g.start,constrainedEnd(g.start,p,tool,e.shiftKey),tool);ov.restore()}g.prev=['line','arrow','rect','roundrect','ellipse'].includes(tool)?constrainedEnd(g.start,p,tool,e.shiftKey):p}
 function pointerUp(e){if(!gesture||e.pointerId!==gesture.pointerId)return;const id=gesture.pointerId;if(gesture.kind==='sym-center'){gesture=null;try{if(overlay.hasPointerCapture(id))overlay.releasePointerCapture(id)}catch{}drawOverlay();say('Centro di simmetria posizionato');return}
- if(['brush','pencil','charcoal','pastel','marker','air','eraser'].includes(gesture.kind)&&gesture.strokeCanvas){
+ if(['brush','watercolor','pencil','charcoal','pastel','marker','air','eraser'].includes(gesture.kind)&&gesture.strokeCanvas){
   const end=pos(e);if(Math.hypot(end.x-gesture.prev.x,end.y-gesture.prev.y)>0.1){paintStroke(gesture.strokeCanvas.getContext('2d'),gesture.prev,end,e);previewStroke()}
  }
  finishGesture(constrainedEnd(gesture.start,pos(e),gesture.kind,e.shiftKey));try{if(overlay.hasPointerCapture(id))overlay.releasePointerCapture(id)}catch{}}
