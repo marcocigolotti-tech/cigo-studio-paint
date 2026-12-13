@@ -2,9 +2,20 @@
 // Le texture sono generate localmente, non usano immagini esterne.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function hash(n){let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)}
-export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
+export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
  const w=Math.max(.5,size*clamp(pressure,.1,1.8)*(tool==='pencil'?.34:tool==='marker'?1.4:1));
  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=w;
+ if(tool==='ink'){
+  const width=Math.max(.5,size*(inkMode==='technical'?1:clamp(pressure,.1,1.8))),angle=inkAngle*Math.PI/180;
+  ctx.globalAlpha=clamp(opacity,0,1);ctx.strokeStyle=color;ctx.fillStyle=color;
+  if(inkMode==='calligraphic'){
+   const dx=Math.cos(angle)*width/2,dy=Math.sin(angle)*width/2;
+   ctx.beginPath();ctx.moveTo(a.x-dx,a.y-dy);ctx.lineTo(a.x+dx,a.y+dy);ctx.lineTo(b.x+dx,b.y+dy);ctx.lineTo(b.x-dx,b.y-dy);ctx.closePath();ctx.fill();
+   ctx.lineWidth=Math.max(.5,width*.12);ctx.lineCap='butt';for(const p of [a,b]){ctx.beginPath();ctx.moveTo(p.x-dx,p.y-dy);ctx.lineTo(p.x+dx,p.y+dy);ctx.stroke()}
+  }else{
+   ctx.lineWidth=inkMode==='flexible'?width*(.25+.75*clamp(flow,0,1)):width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();if(Math.hypot(b.x-a.x,b.y-a.y)<.5){ctx.beginPath();ctx.arc(b.x,b.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill()}
+  }ctx.globalAlpha=1;return;
+ }
  if(tool==='oil'){
   const load=clamp(impasto,0,1),texture=clamp(bristles,0,1),f=clamp(flow,.01,1),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),tx=len>.01?dx/len:1,ty=len>.01?dy/len:0,nx=-ty,ny=tx;
   const count=Math.max(1,Math.min(48,Math.ceil(w*.85))),rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
