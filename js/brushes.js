@@ -2,9 +2,18 @@
 // Le texture sono generate localmente, non usano immagini esterne.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function hash(n){let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)}
-export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,markerMode='opaque',markerAngle=45,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
+export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeShape='flat',knifeAngle=45,knifeLoad=.75,markerMode='opaque',markerAngle=45,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
  const w=Math.max(.5,size*clamp(pressure,.1,1.8)*(tool==='pencil'?.34:tool==='marker'?1.4:1));
  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=w;
+ if(tool==='knife'){
+ const load=clamp(knifeLoad,0,1),r=w*.5,ang=knifeAngle*Math.PI/180,len=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(len/Math.max(1,r*.35))),rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+ for(let i=0;i<=n;i++){const t=i/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,seed=Math.floor(x*17+y*31),jitter=(hash(seed)-.5)*r*.13;ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.globalAlpha=opacity*(.12+.78*load);ctx.fillStyle=color;ctx.beginPath();
+ if(knifeShape==='round')ctx.ellipse(0,0,r,r*.35,0,0,Math.PI*2);
+ else if(knifeShape==='triangle'){ctx.moveTo(-r,-r*.32);ctx.lineTo(r+jitter,0);ctx.lineTo(-r,r*.32);ctx.closePath()}
+ else{ctx.moveTo(-r,-r*.27);ctx.lineTo(r+jitter,-r*.22);ctx.lineTo(r,r*.25);ctx.lineTo(-r+jitter,r*.32);ctx.closePath()}
+ ctx.fill();ctx.clip();for(let j=0;j<7;j++){const v=hash(seed+j*53),shade=(v-.5)*.45*load;ctx.strokeStyle='rgb('+rgb.map(k=>Math.round(clamp(shade>0?k+(255-k)*shade:k*(1+shade),0,255))).join(',')+')';ctx.globalAlpha=opacity*load*.5;ctx.lineWidth=Math.max(.4,r*.045);ctx.beginPath();ctx.moveTo(-r,r*(v-.5)*.7);ctx.lineTo(r,r*(v-.5)*.7+jitter);ctx.stroke()}ctx.restore();
+ }ctx.globalAlpha=1;return;
+ }
  if(tool==='marker'&&markerMode!=='opaque'){
  const flat=markerMode==='flat'||markerMode==='highlight',angle=markerAngle*Math.PI/180,r=w*.5,dx=Math.cos(angle)*r,dy=Math.sin(angle)*r;
  ctx.globalAlpha=opacity;ctx.fillStyle=color;ctx.strokeStyle=color;
