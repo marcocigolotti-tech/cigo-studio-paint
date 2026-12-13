@@ -2,9 +2,16 @@
 // Le texture sono generate localmente, non usano immagini esterne.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function hash(n){let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)}
-export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
+export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,markerMode='opaque',markerAngle=45,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
  const w=Math.max(.5,size*clamp(pressure,.1,1.8)*(tool==='pencil'?.34:tool==='marker'?1.4:1));
  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=w;
+ if(tool==='marker'&&markerMode!=='opaque'){
+ const flat=markerMode==='flat'||markerMode==='highlight',angle=markerAngle*Math.PI/180,r=w*.5,dx=Math.cos(angle)*r,dy=Math.sin(angle)*r;
+ ctx.globalAlpha=opacity;ctx.fillStyle=color;ctx.strokeStyle=color;
+ if(flat){ctx.beginPath();ctx.moveTo(a.x-dx,a.y-dy);ctx.lineTo(a.x+dx,a.y+dy);ctx.lineTo(b.x+dx,b.y+dy);ctx.lineTo(b.x-dx,b.y-dy);ctx.closePath();ctx.fill();ctx.lineCap='butt';ctx.lineWidth=Math.max(.6,w*.22);for(const p of [a,b]){ctx.beginPath();ctx.moveTo(p.x-dx,p.y-dy);ctx.lineTo(p.x+dx,p.y+dy);ctx.stroke()}}
+ else{ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();if(Math.hypot(b.x-a.x,b.y-a.y)<.5){ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill()}}
+ ctx.globalAlpha=1;return;
+ }
  if(tool==='ink'){
   const width=Math.max(.5,size*(inkMode==='technical'?1:clamp(pressure,.1,1.8))),angle=inkAngle*Math.PI/180;
   ctx.globalAlpha=clamp(opacity,0,1);ctx.strokeStyle=color;ctx.fillStyle=color;
