@@ -33,13 +33,10 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
   }ctx.globalAlpha=1;return;
  }
  if(tool==='oil'){
-  const load=clamp(impasto,0,1),texture=clamp(bristles,0,1),f=clamp(flow,.01,1),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),tx=len>.01?dx/len:1,ty=len>.01?dy/len:0,nx=-ty,ny=tx;
-  const count=Math.max(1,Math.min(48,Math.ceil(w*.85))),rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
-  ctx.globalAlpha=opacity*(.18+.65*load)*(.4+.6*f);ctx.lineWidth=w*.86;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();if(len<.5){ctx.beginPath();ctx.arc(a.x,a.y,w*.43,0,Math.PI*2);ctx.fill()}
-  for(let j=0;j<count;j++){const u=(j+.5)/count-.5,off=u*w,noise=hash(j*91.7),shade=(noise-.48)*texture*load*.48;
-   ctx.strokeStyle='rgb('+rgb.map(v=>Math.round(clamp(shade>0?v+(255-v)*shade:v*(1+shade),0,255))).join(',')+')';
-   ctx.globalAlpha=opacity*(.22+.68*load)*(.45+.55*f)*(1-.55*texture*hash(j*41.3));ctx.lineWidth=Math.max(.35,w/count*(1.15-.6*texture*noise));ctx.beginPath();ctx.moveTo(a.x+nx*off,a.y+ny*off);ctx.lineTo(b.x+nx*off+(len<.5?tx*w*.15:0),b.y+ny*off+(len<.5?ty*w*.15:0));ctx.stroke();
-  }ctx.globalAlpha=1;return;
+ const load=clamp(impasto,0,1),texture=clamp(bristles,0,1),f=clamp(flow,.01,1),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),tx=len>.01?dx/len:1,ty=len>.01?dy/len:0,nx=-ty,ny=tx;
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=opacity*(.55+.45*load)*(.65+.35*f);ctx.lineWidth=w;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);if(len<.01){ctx.arc(a.x,a.y,w/2,0,Math.PI*2);ctx.fill()}else ctx.stroke();
+ if(len>.01&&texture>0){const count=Math.max(2,Math.min(24,Math.ceil(w*.35))),rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));ctx.lineCap='butt';for(let j=0;j<count;j++){const off=((j+.5)/count-.5)*w*.82,shade=(hash(j*91.7)-.5)*texture*load*.28;ctx.strokeStyle='rgb('+rgb.map(v=>Math.round(clamp(shade>0?v+(255-v)*shade:v*(1+shade),0,255))).join(',')+')';ctx.globalAlpha=opacity*texture*.55;ctx.lineWidth=Math.max(.4,w/count*.65);ctx.beginPath();ctx.moveTo(a.x+nx*off,a.y+ny*off);ctx.lineTo(b.x+nx*off,b.y+ny*off);ctx.stroke()}}
+ ctx.restore();ctx.globalAlpha=1;return;
  }
  if(tool==='watercolor'){
  const wet=clamp(water,0,1),f=clamp(flow,.01,1),g=clamp(grain,0,1),r=Math.max(.7,w*(.48+.24*wet)),dist=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(dist/Math.max(1,r*.24)));
