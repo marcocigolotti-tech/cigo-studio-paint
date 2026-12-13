@@ -337,9 +337,6 @@ $('mode').onchange=modeChange;$('fit').onclick=fit;$('zoomIn').onclick=()=>{zoom
 document.addEventListener('keydown',e=>{if($('privacyDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;let ctrl=e.ctrlKey||e.metaKey;if(ctrl&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject()}else if(ctrl&&e.key.toLowerCase()==='z'){e.preventDefault();undoRedo(e.shiftKey?1:-1)}else if(ctrl&&e.key.toLowerCase()==='y'){e.preventDefault();undoRedo(1)}else if(!ctrl&&e.key.toLowerCase()==='b')setTool('brush');else if(!ctrl&&e.key.toLowerCase()==='e')setTool('eraser');else if(!ctrl&&e.key.toLowerCase()==='v')setTool('move')});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
 
-const fillOption=$('fillShape').closest('.field');fillOption.classList.remove('advanced');fillOption.classList.add('shape-options');$('tools').insertAdjacentElement('afterend',fillOption);
-for(const id of ['pigmentStrength','pigmentSoftness','smudgeGrain','smudgePickup'])$(id).addEventListener('input',e=>{$(id+'Label').textContent=e.target.value+'%'});
-
 const faceDialog=$('facePrivacyDialog'),faceCanvas=$('facePrivacyPreview'),faceCtx=faceCanvas.getContext('2d');let faceSession=null,faceBusy=false,faceToken=0;
 const faceOval=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
 function faceClear(){faceStart=null;faceToken++;faceSession=null;faceCanvas.width=1;faceCanvas.height=1;$('faceList').replaceChildren();$('faceApply').disabled=true;$('faceDetect').disabled=false;faceBusy=false}
