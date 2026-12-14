@@ -2,7 +2,7 @@
 // Le texture sono generate localmente, non usano immagini esterne.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function hash(n){let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)}
-export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeShape='flat',knifeAngle=45,knifeLoad=.75,markerMode='opaque',markerAngle=45,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal"}){
+export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeShape='flat',knifeAngle=45,knifeLoad=.75,markerMode='opaque',markerAngle=45,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal",graphiteGrade="HB",graphiteContact="tip"}){
  const w=Math.max(.5,size*clamp(pressure,.1,1.8)*(tool==='pencil'?.34:tool==='marker'?1.4:1));
  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=w;
  if(tool==='knife'){
@@ -82,7 +82,9 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
   const len=Math.hypot(b.x-a.x,b.y-a.y);
   const tx=len>0?(b.x-a.x)/len:1,ty=len>0?(b.y-a.y)/len:0;
   const nx=-ty,ny=tx;
-  const width=Math.max(1.1,w*(.9+.18*h));
+  const grade=({'2H':[.65,.58],'HB':[1,.85],'2B':[1.15,1.05],'4B':[1.35,1.22],'6B':[1.55,1.4]})[graphiteGrade]||[1,.85];
+  const side=graphiteContact==='side'?2.8:1,tilt=1+Math.min(1,Math.hypot(tiltX,tiltY)/65)*tiltEffect*.9;
+  const width=Math.max(.65,w*(.9+.18*h)*grade[0]*side*tilt);
   const count=Math.max(1,Math.ceil(len/.55));
   // Molte fibre sottili: maggiore flusso = maggiore densità, non linea solida.
   const fibers=Math.min(35,Math.max(7,Math.round(width*(2.3+f*2))));
@@ -94,19 +96,19 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
     const x=cx+nx*offset,y=cy+ny*offset;
     // Rumore legato alle coordinate del foglio, non al numero del segmento.
     const cellX=Math.floor(x*2.3),cellY=Math.floor(y*2.3);
-    const paper=hash(cellX*103.17+cellY*297.31);
+    const paperNoise=hash(cellX*103.17+cellY*297.31);
     const fleck=hash(cellX*13.7+cellY*71.3+j*7.1);
     const edge=Math.pow(Math.max(0,1-Math.abs(offset)/(width*.55)),.6+.7*(1-h));
-    const tooth=.24+.76*paper;
+    const baseTooth=({fine:.58,medium:.24,rough:.10})[paper]??.24;const tooth=baseTooth+(1-baseTooth)*paperNoise;
     const coverage=clamp((.32+.64*f)*(.35+.65*power)*edge*(1-g*.60)+.08,0,1);
     if(fleck>coverage*tooth)continue;
-    ctx.globalAlpha=alpha*(.16+.35*f)*Math.pow(power,1.5)*(.65+.35*paper);
+    ctx.globalAlpha=clamp(alpha*(.16+.35*f)*grade[1]*Math.pow(power,1.5)*(.65+.35*paperNoise)/(side===1?1:1.6),0,.92);
     const strokeLen=.55+1.1*hash(cellX*5.1+cellY*17.9+j);
     ctx.fillRect(x-.23,y-.23,Math.max(.34,Math.abs(tx)*strokeLen+.25),Math.max(.34,Math.abs(ty)*strokeLen+.25));
    }
   }
   // Pochissime fibre scure intermittenti per una grafite decisa senza contorno netto.
-  if(f>.58){
+  if(f>.58&&graphiteContact!=='side'){
    const tracks=Math.max(2,Math.round(width*.55));
    for(let k=0;k<tracks;k++){
     const off=(k/(tracks-1)-.5)*width*.75;
