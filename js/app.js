@@ -146,7 +146,7 @@ function drawShape(ctx,a,b,kind=tool){
   if(kind==='rect')ctx.rect(r.x,r.y,r.w,r.h);
   if(kind==='roundrect')ctx.roundRect(r.x,r.y,r.w,r.h,Math.min(24,r.w/4,r.h/4));
   if(kind==='ellipse')ctx.ellipse(r.x+r.w/2,r.y+r.h/2,Math.max(.01,r.w/2),Math.max(.01,r.h/2),0,0,Math.PI*2);
-  if($('fillShape').checked)ctx.fill();else ctx.stroke();
+  const mode=$('fillShape').value;ctx.fillStyle=$('shapeFillColor').value;ctx.strokeStyle=$('shapeOutlineColor').value;if(mode==='fill'||mode==='both')ctx.fill();if(mode==='outline'||mode==='both')ctx.stroke();
  }
  ctx.restore();
 }
