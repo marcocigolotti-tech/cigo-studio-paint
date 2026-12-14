@@ -120,18 +120,16 @@ function oilContinuous(ctx,a,b,e){
  ctx.save();ctx.clearRect(0,0,W,H);clipping(ctx);
  function path(off){ctx.beginPath();for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,x=p[i].x-dy/len*off,y=p[i].y+dx/len*off;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}if(p.length===1)ctx.lineTo(p[0].x+.01,p[0].y)}
  function reliefDraw(){
- const height=+$('oilHeight').value/100,shadow=+$('oilShadow').value/100,angle=+$('oilLight').value*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle),depth=height*load,shift=Math.max(.4,w*.065)*depth;
- const tone=(v)=>'rgb('+rgb.map(k=>Math.round(Math.max(0,Math.min(255,v>0?k+(255-k)*v:k*(1+v))))).join(',')+')';
- function line(off,width,shade,alpha,x=0,y=0){ctx.save();ctx.translate(x,y);ctx.strokeStyle=tone(shade);ctx.globalAlpha=alpha;ctx.lineWidth=Math.max(.35,width);path(off);ctx.stroke();ctx.restore()}
- ctx.lineCap='round';ctx.lineJoin='round';
- if(depth>0)line(0,w, -.85,depth*shadow*.65,-dx*shift,-dy*shift);
- line(0,w,0,.8+.2*load);
- if(depth>0){line(0,w*.94,-.48,depth*shadow*.65,-dx*shift*.55,-dy*shift*.55);line(0,w*.84,0,1);line(0,w*.72,.16,depth*.7,dx*shift*.35,dy*shift*.35)}
- const n=Math.max(2,Math.min(18,Math.round(w/5))),spacing=w*.78/n;
- for(let j=0;j<n;j++){const off=(j-(n-1)/2)*spacing,variation=.65+.35*Math.abs(Math.sin(j*2.7)),ridge=depth*texture*variation;
- line(off,spacing*.85,-.65,ridge*shadow,-dx*shift*.35,-dy*shift*.35);
- line(off,spacing*.55,.08,ridge);
- line(off,spacing*.24,.85,ridge*.9,dx*shift*.35,dy*shift*.35)}
+ const depth=+$('oilHeight').value/100*load,shadow=+$('oilShadow').value/100,angle=+$('oilLight').value*Math.PI/180;
+ const pad=Math.ceil(w/2+4);let x0=W,y0=H,x1=0,y1=0;for(const q of p){x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)}x0=Math.max(0,Math.floor(x0-pad));y0=Math.max(0,Math.floor(y0-pad));x1=Math.min(W,Math.ceil(x1+pad));y1=Math.min(H,Math.ceil(y1+pad));const bw=x1-x0,bh=y1-y0;if(bw<=0||bh<=0)return;
+ const m=document.createElement('canvas');m.width=bw;m.height=bh;const mc=m.getContext('2d',{willReadFrequently:true});mc.translate(-x0,-y0);mc.lineCap='round';mc.lineJoin='round';mc.strokeStyle='#fff';
+ for(let k=0;k<12;k++){mc.globalAlpha=.12;mc.lineWidth=w*(1-k*.075);path(0);mc.stroke()}
+ const n=Math.max(2,Math.min(24,Math.round(w/4)));for(let k=0;k<n;k++){const u=(k+.5)/n-.5;mc.globalAlpha=texture*(.12+.30*(.5+.5*Math.sin(k*7.13)));mc.lineWidth=Math.max(.6,w/n*(.35+.3*Math.cos(k*3.1)));path(u*w*.86);mc.stroke()}
+ const im=mc.getImageData(0,0,bw,bh),data=im.data,heights=new Float32Array(bw*bh);const noise=(x,y)=>Math.sin(x*.17+y*.09)*Math.sin(y*.21-x*.07)+.35*Math.sin(x*.51+y*.33);
+ for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const k=y*bw+x,v=data[k*4+3]/255;heights[k]=v*depth*(1+.09*texture*noise(x+x0,y+y0))*Math.max(1,w*.15)}
+ const lx=Math.cos(angle)*.76,ly=Math.sin(angle)*.76,lz=.65;
+ for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const k=y*bw+x,v=data[k*4+3]/255;if(!v)continue;const gx=(heights[y*bw+Math.min(bw-1,x+1)]-heights[y*bw+Math.max(0,x-1)])*.5,gy=(heights[Math.min(bh-1,y+1)*bw+x]-heights[Math.max(0,y-1)*bw+x])*.5,nn=Math.hypot(gx,gy,1),dot=(-gx*lx-gy*ly+lz)/nn,spec=Math.pow(Math.max(0,(-gx*lx*.55-gy*ly*.55+.92)/nn),18)*depth*.35,shade=(dot-lz)*shadow*1.3;for(let ch=0;ch<3;ch++){const base=rgb[ch];data[k*4+ch]=Math.max(0,Math.min(255,base*(1+Math.min(0,shade))+(255-base)*(Math.max(0,shade)*.65+spec)))}data[k*4+3]=Math.min(255,v*2100)}
+ mc.putImageData(im,0,0);ctx.globalAlpha=1;ctx.drawImage(m,x0,y0);
  }
  function draw(){if(mode==='thick'){reliefDraw();return}ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=(glaze?.28:.65+.35*load)*(.65+.35*flow);ctx.strokeStyle=color;ctx.lineWidth=w;path(0);ctx.stroke();const n=Math.max(3,Math.min(36,Math.round(w/2)));for(let j=0;j<n;j++){const u=(j+.5)/n-.5,off=u*w*.84,noise=Math.sin(j*12.9898)*.5+.5,relief=(mode==='thick'?.65:.28)*load*texture,shade=(Math.sin(j*2.7)*.55-u*.9)*relief;ctx.strokeStyle='rgb('+rgb.map(v=>Math.round(Math.max(0,Math.min(255,shade>0?v+(255-v)*shade:v*(1+shade))))).join(',')+')';ctx.globalAlpha=(glaze?.10:.35+.45*load)*texture;ctx.lineWidth=Math.max(.35,w/n*(.65+noise*.45));path(off);ctx.stroke()}}
  draw();if(mirrorPaint){const flip=(x,y)=>{ctx.save();ctx.translate(x?W:0,y?H:0);ctx.scale(x?-1:1,y?-1:1);draw();ctx.restore()};if(mirrorAxis==='vertical'||mirrorAxis==='both')flip(true,false);if(mirrorAxis==='horizontal'||mirrorAxis==='both')flip(false,true);if(mirrorAxis==='both')flip(true,true);if(mirrorAxis==='radial')for(let i=1;i<radialSectors;i++){ctx.save();ctx.translate(symCenter.x,symCenter.y);ctx.rotate(2*Math.PI*i/radialSectors);ctx.translate(-symCenter.x,-symCenter.y);draw();ctx.restore()}}ctx.restore()
