@@ -373,5 +373,11 @@ $('gradientApply').onclick=()=>{const out=canvas(),ctx=out.getContext('2d'),angl
 
 $('paperApply').onclick=()=>{const type=$('paperType').value,n=$('paperType').selectedOptions[0].textContent,out=window.CIGO_paperTexture(W,H,type,$('paperColor').value,+$('paperStrength').value/100,+$('paperGrain').value,+$('clothWeft').value,+$('clothWarp').value),l=layer('Supporto — '+n,out);l.locked=true;layers.unshift(l);active++;$('paperDialog').close();commit('Supporto pittorico aggiunto sotto i livelli');say('Supporto aggiunto in fondo: se coperto da uno sfondo opaco, nascondi lo sfondo precedente.')};
 
+function refreshScreen(){ $('fullScreen').textContent=document.fullscreenElement?'⛶ Esci da schermo intero':'⛶ Schermo intero';requestAnimationFrame(()=>{if(!floating&&!gesture)fit()})}
+$('fullScreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else say('Schermo intero non supportato: usa F11 nel browser')}catch{say('Schermo intero non disponibile: prova F11')}};
+document.addEventListener('fullscreenchange',refreshScreen);
+function toggleCanvasOnly(on){if(floating||gesture){say('Concludi prima la trasformazione o il tratto');return}document.body.classList.toggle('cigo-canvas-only',on);$('canvasOnly').textContent=on?'Mostra strumenti':'Solo tela';$('canvasOnly').setAttribute('aria-pressed',String(on));requestAnimationFrame(fit)}
+$('canvasOnly').onclick=()=>toggleCanvasOnly(!document.body.classList.contains('cigo-canvas-only'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!floating&&!gesture&&!document.querySelector('dialog[open]')&&document.body.classList.contains('cigo-canvas-only'))toggleCanvasOnly(false)});
 newDoc();fit();dirty=false;say('Pronto · salva spesso il progetto .cigopaint');initRecovery();
 })();
