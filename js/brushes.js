@@ -2,7 +2,7 @@
 // Le texture sono generate localmente, non usano immagini esterne.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function hash(n){let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)}
-export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeShape='flat',knifeAngle=45,knifeLoad=.75,markerMode='opaque',markerAngle=45,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal",graphiteGrade="HB",graphiteContact="tip"}){
+export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeShape='flat',knifeAngle=45,knifeLoad=.75,markerMode='opaque',markerAngle=45,inkMode='technical',inkAngle=45,impasto=.7,bristles=.65,water=.65,flow=.65,grain=.55,pressure=1,paper="medium",pastelType="soft",pastelContact="tip",tiltEffect=0,tiltX=0,tiltY=0,eraserMode="normal",graphiteGrade="HB",graphiteContact="tip",charcoalType="natural",charcoalContact="tip"}){
  const w=Math.max(.5,size*clamp(pressure,.1,1.8)*(tool==='pencil'?.34:tool==='marker'?1.4:1));
  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=w;
  if(tool==='knife'){
@@ -176,7 +176,8 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
   const d=Math.hypot(b.x-a.x,b.y-a.y);
   const f=clamp(flow,.01,1),g=clamp(grain,0,1),h=clamp(hardness,0,1);
   const paperScale=paper==='rough'?0.56:paper==='fine'?2.1:1.05;
-  const radius=Math.max(.6,w*.5),step=Math.max(.75,Math.min(3,radius*.24));
+  const compressed=charcoalType==='compressed',side=charcoalContact==='side',tilt=1+Math.min(1,Math.hypot(tiltX,tiltY)/65)*tiltEffect*.6;
+  const radius=Math.max(.6,w*.5*(side?1.65:1)*tilt),step=Math.max(.75,Math.min(3,radius*.24));
   const count=Math.max(1,Math.ceil(d/step));
   const cell=Math.max(.7,Math.min(2.5,radius/13));
   for(let i=0;i<=count;i++){
@@ -185,18 +186,18 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
    for(let j=0;j<particles;j++){
     const seed=Math.floor(cx*3.7+cy*9.1+i*97+j*131);
     const rad=Math.sqrt(hash(seed))*radius,ang=hash(seed+13)*Math.PI*2;
-    const x=cx+Math.cos(ang)*rad,y=cy+Math.sin(ang)*rad;
+    const dx=Math.cos(ang)*rad,dy=Math.sin(ang)*rad,angle=Math.atan2(b.y-a.y,b.x-a.x);const x=cx+dx*Math.cos(angle)-dy*(side?1:.75)*Math.sin(angle),y=cy+dx*Math.sin(angle)+dy*(side?1:.75)*Math.cos(angle);
     const px=Math.floor(x*paperScale),py=Math.floor(y*paperScale);
     const tooth=hash(px*71.13+py*131.71);
     const fiber=hash(px*23.71+py*39.37+11);
     // I solchi della carta restano più chiari; le creste raccolgono pigmento.
-    const coverage=(.68+.30*f)*(1-g*.43)+.12;
+    const coverage=clamp((.68+.30*f)*(1-g*.43)+.12+(compressed?.12:-.06)+(paper==='rough'?-.09:paper==='fine'?.07:0),0,1);
     if(tooth>coverage||fiber<g*.20)continue;
     const edge=Math.pow(Math.max(0,1-rad/radius),.35+(1-h)*.85);
-    const alpha=clamp(opacity*(.35+.65*f)*(isCharcoal?.48:.36)*(.52+.48*tooth)*(.42+.58*edge)*Math.pow(pressure,1.55),0,.95);
+    const alpha=clamp(opacity*(.35+.65*f)*(compressed?.66:.36)*(side?.65:1)*(.52+.48*tooth)*(.42+.58*edge)*Math.pow(pressure,1.55),0,.95);
     if(alpha<.006)continue;
     ctx.globalAlpha=alpha;
-    const speck=cell*(isCharcoal?.95:1.15)*(.75+.65*hash(seed+37));
+    const speck=cell*(compressed?.8:1.15)*(.75+.65*hash(seed+37));
     ctx.fillRect(x-speck/2,y-speck/2,speck,speck*(isCharcoal?.70:1.05));
    }
   }
