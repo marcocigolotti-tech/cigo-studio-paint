@@ -1,5 +1,5 @@
 
-import {strokeSegment} from './brushes.js?v=665r1';
+import {strokeSegment} from './brushes.js?v=665r14';
 import {pigmentStroke} from './pigment.js?v=624';
 import {validateProject} from './project.js?v=601';
 (()=>{'use strict';
@@ -107,7 +107,7 @@ function effectivePressure(e){
 function paintStroke(ctx,a,b,e){
  ctx.save();
  clipping(ctx);
- const options={tool,knifeShape:$('knifeShape')?.value??'flat',knifeAngle:Number($('knifeAngle')?.value??45),knifeLoad:Number($('knifeLoad')?.value??75)/100,markerMode:$('markerMode')?.value??'opaque',markerAngle:Number($('markerAngle')?.value??45),inkMode:$('inkMode')?.value??'technical',inkAngle:Number($('inkAngle')?.value??45),impasto:Number($('oilImpasto')?.value??70)/100,bristles:Number($('oilBristles')?.value??65)/100,water:+$('waterAmount').value/100,color:$('color').value,size:+$('size').value,opacity:gesture?.strokeCanvas?1:+$('opacity').value/100,hardness:+$('hardness').value/100,flow:+$('paintFlow').value/100,grain:+$('paintGrain').value/100,paper:$('paperTexture').value,pastelType:$('pastelType').value,pastelContact:$('pastelContact').value,tiltEffect:+$('penTilt').value/100,tiltX:e?.pointerType==='pen'?e.tiltX||0:0,eraserMode:$('eraserMode').value,tiltY:e?.pointerType==='pen'?e.tiltY||0:0,pressure:effectivePressure(e)};
+ const options={tool,graphiteGrade:$('graphiteGrade').value,graphiteContact:$('graphiteContact').value,knifeShape:$('knifeShape')?.value??'flat',knifeAngle:Number($('knifeAngle')?.value??45),knifeLoad:Number($('knifeLoad')?.value??75)/100,markerMode:$('markerMode')?.value??'opaque',markerAngle:Number($('markerAngle')?.value??45),inkMode:$('inkMode')?.value??'technical',inkAngle:Number($('inkAngle')?.value??45),impasto:Number($('oilImpasto')?.value??70)/100,bristles:Number($('oilBristles')?.value??65)/100,water:+$('waterAmount').value/100,color:$('color').value,size:+$('size').value,opacity:gesture?.strokeCanvas?1:+$('opacity').value/100,hardness:+$('hardness').value/100,flow:+$('paintFlow').value/100,grain:+$('paintGrain').value/100,paper:$('paperTexture').value,pastelType:$('pastelType').value,pastelContact:$('pastelContact').value,tiltEffect:+$('penTilt').value/100,tiltX:e?.pointerType==='pen'?e.tiltX||0:0,eraserMode:$('eraserMode').value,tiltY:e?.pointerType==='pen'?e.tiltY||0:0,pressure:effectivePressure(e)};
  // Ogni trasformazione deve RIPETERE il deposito del pigmento: nella 6.3.3
  // veniva applicata la trasformazione ma non il disegno.
  const stamp=(flipX,flipY)=>{
