@@ -141,7 +141,7 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
   for(let i=0;i<=steps;i++){
    const t=i/steps,cx=a.x+(b.x-a.x)*t,cy=a.y+(b.y-a.y)*t;
    // Strato morbido e corposo: non crea una riga netta come il pennarello.
-   const deposits=Math.min(680,Math.max(55,Math.round(radius*radius*(side?1.35:1.8)*(1+f*1.4)*(dry?.78:1))));
+   const deposits=Math.min(850,Math.max(65,Math.round(radius*radius*(side?1.35:1.8)*(1+f*1.4)*(dry?.65:1.15))));
    for(let j=0;j<deposits;j++){
     const seed=Math.floor(cx*4.71+cy*9.83+i*193+j*127);
     const rad=Math.sqrt(hash(seed))*radius,ang=hash(seed+17)*Math.PI*2;
@@ -157,10 +157,10 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
     // La densita' complessiva resta alta, ma i granuli non si fondono in una pellicola liscia.
     const groove=hash(px*19.27+py*37.91+7.4);
     const pore=tooth*.65+groove*.35;
-    const openPores=(paper==='rough'?.32:paper==='fine'?.14:.23)+g*.22+(dry?.13:0)+(side?.065:0);
+    const openPores=(paper==='rough'?.32:paper==='fine'?.14:.23)+g*.22+(dry?.16:0)+(side?.065:0);
     const cover=clamp(.94-g*.14+f*.09+edge*.08-(dry?.14:0),0,1);
     if(pore<openPores || fleck>cover)continue;
-    ctx.globalAlpha=clamp(opacity*(dry?.17+.25*f:.21+.34*f)*(.65+.35*edge)*(.72+.28*tooth)*press,0,.92);
+    ctx.globalAlpha=clamp(opacity*(dry?.15+.23*f:.29+.43*f)*(.65+.35*edge)*(.72+.28*tooth)*press,0,.92);
     // Granuli piu' piccoli e discontinui: superficie ruvida senza perdere brillantezza.
     const speck=Math.max(.65,Math.min(side?2.8:(dry?1.65:2.25),radius*(side?.043:(dry?.038:.050))))*(.65+.70*hash(seed+31));
     ctx.fillRect(x-speck/2,y-speck/2,speck,speck*(.8+.45*hash(seed+41)));
