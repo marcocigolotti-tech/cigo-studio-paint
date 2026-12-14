@@ -1,5 +1,5 @@
 
-import {strokeSegment} from './brushes.js?v=665r14';
+import {strokeSegment} from './brushes.js?v=665r15';
 import {pigmentStroke} from './pigment.js?v=624';
 import {validateProject} from './project.js?v=601';
 (()=>{'use strict';
@@ -61,7 +61,7 @@ const TOOL_GROUPS=[
 const toolGroups=new Map(), toolButtons=new Map();
 let openGroup=null;
 function closeToolMenus(){for(const g of toolGroups.values()){g.menu.hidden=true;g.button.setAttribute('aria-expanded','false')}openGroup=null}
-function setTool(t){$('graphiteGradeBox').hidden=t!=='pencil';$('pickOptions').hidden=t!=='pick';if($('knifeOptions'))$('knifeOptions').hidden=t!=='knife';if($('markerOptions'))$('markerOptions').hidden=t!=='marker';if($('inkOptions'))$('inkOptions').hidden=t!=='ink';if($('oilOptions'))$('oilOptions').hidden=t!=='oil';$('waterOptions').hidden=t!=='watercolor';$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
+function setTool(t){$('charcoalOptions').hidden=t!=='charcoal';$('graphiteGradeBox').hidden=t!=='pencil';$('pickOptions').hidden=t!=='pick';if($('knifeOptions'))$('knifeOptions').hidden=t!=='knife';if($('markerOptions'))$('markerOptions').hidden=t!=='marker';if($('inkOptions'))$('inkOptions').hidden=t!=='ink';if($('oilOptions'))$('oilOptions').hidden=t!=='oil';$('waterOptions').hidden=t!=='watercolor';$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
  if(gesture)finishGesture(gesture.prev);
  if(!TOOLS.some(x=>x[0]===t))return;
  tool=t;document.body.classList.toggle('text-tool-active',t==='text');document.body.classList.toggle('pigment-tool-active',['smudge','mixer'].includes(t));document.body.classList.toggle('shape-tool-active',['rect','roundrect','ellipse'].includes(t));
@@ -107,7 +107,7 @@ function effectivePressure(e){
 function paintStroke(ctx,a,b,e){
  ctx.save();
  clipping(ctx);
- const options={tool,graphiteGrade:$('graphiteGrade').value,graphiteContact:$('graphiteContact').value,knifeShape:$('knifeShape')?.value??'flat',knifeAngle:Number($('knifeAngle')?.value??45),knifeLoad:Number($('knifeLoad')?.value??75)/100,markerMode:$('markerMode')?.value??'opaque',markerAngle:Number($('markerAngle')?.value??45),inkMode:$('inkMode')?.value??'technical',inkAngle:Number($('inkAngle')?.value??45),impasto:Number($('oilImpasto')?.value??70)/100,bristles:Number($('oilBristles')?.value??65)/100,water:+$('waterAmount').value/100,color:$('color').value,size:+$('size').value,opacity:gesture?.strokeCanvas?1:+$('opacity').value/100,hardness:+$('hardness').value/100,flow:+$('paintFlow').value/100,grain:+$('paintGrain').value/100,paper:$('paperTexture').value,pastelType:$('pastelType').value,pastelContact:$('pastelContact').value,tiltEffect:+$('penTilt').value/100,tiltX:e?.pointerType==='pen'?e.tiltX||0:0,eraserMode:$('eraserMode').value,tiltY:e?.pointerType==='pen'?e.tiltY||0:0,pressure:effectivePressure(e)};
+ const options={tool,charcoalType:$('charcoalType').value,charcoalContact:$('charcoalContact').value,graphiteGrade:$('graphiteGrade').value,graphiteContact:$('graphiteContact').value,knifeShape:$('knifeShape')?.value??'flat',knifeAngle:Number($('knifeAngle')?.value??45),knifeLoad:Number($('knifeLoad')?.value??75)/100,markerMode:$('markerMode')?.value??'opaque',markerAngle:Number($('markerAngle')?.value??45),inkMode:$('inkMode')?.value??'technical',inkAngle:Number($('inkAngle')?.value??45),impasto:Number($('oilImpasto')?.value??70)/100,bristles:Number($('oilBristles')?.value??65)/100,water:+$('waterAmount').value/100,color:$('color').value,size:+$('size').value,opacity:gesture?.strokeCanvas?1:+$('opacity').value/100,hardness:+$('hardness').value/100,flow:+$('paintFlow').value/100,grain:+$('paintGrain').value/100,paper:$('paperTexture').value,pastelType:$('pastelType').value,pastelContact:$('pastelContact').value,tiltEffect:+$('penTilt').value/100,tiltX:e?.pointerType==='pen'?e.tiltX||0:0,eraserMode:$('eraserMode').value,tiltY:e?.pointerType==='pen'?e.tiltY||0:0,pressure:effectivePressure(e)};
  // Ogni trasformazione deve RIPETERE il deposito del pigmento: nella 6.3.3
  // veniva applicata la trasformazione ma non il disegno.
  const stamp=(flipX,flipY)=>{
