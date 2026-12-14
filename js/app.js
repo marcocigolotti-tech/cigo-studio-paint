@@ -113,12 +113,27 @@ function effectivePressure(e){
  const simulated=1.8-1.65*eased; // lento 1.80, veloce 0.15
  return 1+(simulated-1)*amount;
 }
+$('oilTechnique').addEventListener('change',()=>{$('oilReliefControls').hidden=$('oilTechnique').value!=='thick'});
 function oilContinuous(ctx,a,b,e){
  const g=gesture;if(!g)return;const p=g.oilPath||(g.oilPath=[]);if(!p.length)p.push({x:a.x,y:a.y});if(Math.hypot(b.x-p[p.length-1].x,b.y-p[p.length-1].y)>.05)p.push({x:b.x,y:b.y});
  const color=$('color').value,mode=$('oilTechnique').value,load=Math.min(1,+$('oilImpasto').value/100+(mode==='thick'?.25:0)),texture=+$('oilBristles').value/100,flow=+$('paintFlow').value/100,glaze=mode==='glaze',w=Math.max(1,+$('size').value),rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
  ctx.save();ctx.clearRect(0,0,W,H);clipping(ctx);
  function path(off){ctx.beginPath();for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,x=p[i].x-dy/len*off,y=p[i].y+dx/len*off;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}if(p.length===1)ctx.lineTo(p[0].x+.01,p[0].y)}
- function draw(){ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=(glaze?.28:.65+.35*load)*(.65+.35*flow);ctx.strokeStyle=color;ctx.lineWidth=w;path(0);ctx.stroke();const n=Math.max(3,Math.min(36,Math.round(w/2)));for(let j=0;j<n;j++){const u=(j+.5)/n-.5,off=u*w*.84,noise=Math.sin(j*12.9898)*.5+.5,relief=(mode==='thick'?.65:.28)*load*texture,shade=(Math.sin(j*2.7)*.55-u*.9)*relief;ctx.strokeStyle='rgb('+rgb.map(v=>Math.round(Math.max(0,Math.min(255,shade>0?v+(255-v)*shade:v*(1+shade))))).join(',')+')';ctx.globalAlpha=(glaze?.10:.35+.45*load)*texture;ctx.lineWidth=Math.max(.35,w/n*(.65+noise*.45));path(off);ctx.stroke()}}
+ function reliefDraw(){
+ const height=+$('oilHeight').value/100,shadow=+$('oilShadow').value/100,angle=+$('oilLight').value*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle),depth=height*load,shift=Math.max(.4,w*.065)*depth;
+ const tone=(v)=>'rgb('+rgb.map(k=>Math.round(Math.max(0,Math.min(255,v>0?k+(255-k)*v:k*(1+v))))).join(',')+')';
+ function line(off,width,shade,alpha,x=0,y=0){ctx.save();ctx.translate(x,y);ctx.strokeStyle=tone(shade);ctx.globalAlpha=alpha;ctx.lineWidth=Math.max(.35,width);path(off);ctx.stroke();ctx.restore()}
+ ctx.lineCap='round';ctx.lineJoin='round';
+ if(depth>0)line(0,w, -.85,depth*shadow*.65,-dx*shift,-dy*shift);
+ line(0,w,0,.8+.2*load);
+ if(depth>0){line(0,w*.94,-.48,depth*shadow*.65,-dx*shift*.55,-dy*shift*.55);line(0,w*.84,0,1);line(0,w*.72,.16,depth*.7,dx*shift*.35,dy*shift*.35)}
+ const n=Math.max(2,Math.min(18,Math.round(w/5))),spacing=w*.78/n;
+ for(let j=0;j<n;j++){const off=(j-(n-1)/2)*spacing,variation=.65+.35*Math.abs(Math.sin(j*2.7)),ridge=depth*texture*variation;
+ line(off,spacing*.85,-.65,ridge*shadow,-dx*shift*.35,-dy*shift*.35);
+ line(off,spacing*.55,.08,ridge);
+ line(off,spacing*.24,.85,ridge*.9,dx*shift*.35,dy*shift*.35)}
+ }
+ function draw(){if(mode==='thick'){reliefDraw();return}ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=(glaze?.28:.65+.35*load)*(.65+.35*flow);ctx.strokeStyle=color;ctx.lineWidth=w;path(0);ctx.stroke();const n=Math.max(3,Math.min(36,Math.round(w/2)));for(let j=0;j<n;j++){const u=(j+.5)/n-.5,off=u*w*.84,noise=Math.sin(j*12.9898)*.5+.5,relief=(mode==='thick'?.65:.28)*load*texture,shade=(Math.sin(j*2.7)*.55-u*.9)*relief;ctx.strokeStyle='rgb('+rgb.map(v=>Math.round(Math.max(0,Math.min(255,shade>0?v+(255-v)*shade:v*(1+shade))))).join(',')+')';ctx.globalAlpha=(glaze?.10:.35+.45*load)*texture;ctx.lineWidth=Math.max(.35,w/n*(.65+noise*.45));path(off);ctx.stroke()}}
  draw();if(mirrorPaint){const flip=(x,y)=>{ctx.save();ctx.translate(x?W:0,y?H:0);ctx.scale(x?-1:1,y?-1:1);draw();ctx.restore()};if(mirrorAxis==='vertical'||mirrorAxis==='both')flip(true,false);if(mirrorAxis==='horizontal'||mirrorAxis==='both')flip(false,true);if(mirrorAxis==='both')flip(true,true);if(mirrorAxis==='radial')for(let i=1;i<radialSectors;i++){ctx.save();ctx.translate(symCenter.x,symCenter.y);ctx.rotate(2*Math.PI*i/radialSectors);ctx.translate(-symCenter.x,-symCenter.y);draw();ctx.restore()}}ctx.restore()
 }
 function paintStroke(ctx,a,b,e){if(tool==='oil'&&gesture?.strokeCanvas){oilContinuous(ctx,a,b,e);return}
