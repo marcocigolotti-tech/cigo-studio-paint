@@ -146,7 +146,7 @@ function drawShape(ctx,a,b,kind=tool){
   if(kind==='rect')ctx.rect(r.x,r.y,r.w,r.h);
   if(kind==='roundrect')ctx.roundRect(r.x,r.y,r.w,r.h,Math.min(24,r.w/4,r.h/4));
   if(kind==='ellipse')ctx.ellipse(r.x+r.w/2,r.y+r.h/2,Math.max(.01,r.w/2),Math.max(.01,r.h/2),0,0,Math.PI*2);
-  const mode=$('fillShape').value;ctx.fillStyle=$('shapeFillColor').value;ctx.strokeStyle=$('shapeOutlineColor').value;if(mode==='fill'||mode==='both')ctx.fill();if(mode==='outline'||mode==='both')ctx.stroke();
+  const mode=$('fillShape').value;ctx.globalCompositeOperation='source-over';if(mode==='fill'||mode==='both'){ctx.fillStyle=$('shapeFillColor').value;ctx.fill();}if(mode==='outline'||mode==='both'){ctx.strokeStyle=$('shapeOutlineColor').value;ctx.stroke();}
  }
  ctx.restore();
 }
@@ -303,6 +303,7 @@ $('flipH').onclick=()=>transformSelection('flipH');
 $('flipV').onclick=()=>transformSelection('flipV');
 $('scaleDown').onclick=()=>transformSelection('small');
 $('scaleUp').onclick=()=>transformSelection('large');
+function updateShapeSample(){const mode=$('fillShape').value,s=$('shapeSample');s.style.background=mode==='outline'?'transparent':$('shapeFillColor').value;s.style.borderColor=mode==='fill'?'transparent':$('shapeOutlineColor').value;}for(const id of ['fillShape','shapeFillColor','shapeOutlineColor']){ $(id).addEventListener('input',updateShapeSample);$(id).addEventListener('change',updateShapeSample);}updateShapeSample();
 const fillOption=$('fillShape').closest('.field');fillOption.classList.remove('advanced');fillOption.classList.add('shape-options');$('tools').insertAdjacentElement('afterend',fillOption);
 for(const id of ['pigmentStrength','pigmentSoftness','smudgeGrain','smudgePickup']){const input=$(id),output=$(id+'Label');input.addEventListener('input',()=>{output.textContent=input.value+'%'});output.textContent=input.value+'%'}
 const graphiteGrades={
