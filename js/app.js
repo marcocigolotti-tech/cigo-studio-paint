@@ -35,7 +35,8 @@ const TOOL_GROUPS=[
  {id:'pigment',label:'🎨 Sfumature',tools:['smudge','mixer']},
  {id:'shapes',label:'▭ Forme',tools:['line','arrow','rect','roundrect','ellipse']},
  {id:'retouch',label:'◈ Ritocco',tools:['eraser','fill','pick']},
- {id:'graphics',label:'T Grafica',tools:['text','select','lasso','polygonLasso','wand']},
+ {id:'graphics',label:'T Grafica',tools:['text']},
+ {id:'selection',label:'▣ Selezione',tools:['select','lasso','polygonLasso','wand']},
  {id:'navigation',label:'✥ Navigazione',tools:['move','hand']}
 ];
 const toolGroups=new Map(), toolButtons=new Map();
