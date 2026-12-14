@@ -1,5 +1,5 @@
 
-import {strokeSegment} from './brushes.js?v=665r151';
+import {strokeSegment} from './brushes.js?v=665r16';
 import {pigmentStroke} from './pigment.js?v=624';
 import {validateProject} from './project.js?v=601';
 (()=>{'use strict';
@@ -61,6 +61,8 @@ const TOOL_GROUPS=[
 const toolGroups=new Map(), toolButtons=new Map();
 let openGroup=null;
 function closeToolMenus(){for(const g of toolGroups.values()){g.menu.hidden=true;g.button.setAttribute('aria-expanded','false')}openGroup=null}
+function applyPastelPreset(){const dry=$('pastelType').value==='dry';for(const [id,value] of [['paintFlow',dry?75:96],['paintGrain',dry?65:38],['hardness',dry?70:38],['opacity',100]]){$(id).value=value;$(id+'Label').textContent=value+'%'}}
+$('pastelType').addEventListener('change',applyPastelPreset);
 function applyDryPreset(t){const graphiteGrades={
  '2H':{flow:34,grain:64,hardness:95,opacity:75},
  'HB':{flow:64,grain:52,hardness:80,opacity:95},
@@ -69,9 +71,9 @@ function applyDryPreset(t){const graphiteGrades={
  '6B':{flow:100,grain:34,hardness:45,opacity:100}
 };
 const p=t==='pencil'?graphiteGrades[$('graphiteGrade').value]:$('charcoalType').value==='compressed'?{flow:100,grain:35,hardness:65,opacity:100}:{flow:88,grain:58,hardness:45,opacity:100};if(!p)return;for(const [id,value] of [['paintFlow',p.flow],['paintGrain',p.grain],['hardness',p.hardness],['opacity',p.opacity]]){$(id).value=value;$(id+'Label').textContent=value+'%'}}
-function setTool(t){const changed=t!==tool;if(gesture)finishGesture(gesture.prev);$('charcoalOptions').hidden=t!=='charcoal';$('graphiteGradeBox').hidden=t!=='pencil';$('pickOptions').hidden=t!=='pick';if($('knifeOptions'))$('knifeOptions').hidden=t!=='knife';if($('markerOptions'))$('markerOptions').hidden=t!=='marker';if($('inkOptions'))$('inkOptions').hidden=t!=='ink';if($('oilOptions'))$('oilOptions').hidden=t!=='oil';$('waterOptions').hidden=t!=='watercolor';$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
+function setTool(t){$('pastelOptions').hidden=t!=='pastel';const changed=t!==tool;if(gesture)finishGesture(gesture.prev);$('charcoalOptions').hidden=t!=='charcoal';$('graphiteGradeBox').hidden=t!=='pencil';$('pickOptions').hidden=t!=='pick';if($('knifeOptions'))$('knifeOptions').hidden=t!=='knife';if($('markerOptions'))$('markerOptions').hidden=t!=='marker';if($('inkOptions'))$('inkOptions').hidden=t!=='ink';if($('oilOptions'))$('oilOptions').hidden=t!=='oil';$('waterOptions').hidden=t!=='watercolor';$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
  if(!TOOLS.some(x=>x[0]===t))return;
- tool=t;if(changed&&['pencil','charcoal'].includes(t))applyDryPreset(t);document.body.classList.toggle('text-tool-active',t==='text');document.body.classList.toggle('pigment-tool-active',['smudge','mixer'].includes(t));document.body.classList.toggle('shape-tool-active',['rect','roundrect','ellipse'].includes(t));
+ tool=t;if(changed&&['pencil','charcoal'].includes(t))applyDryPreset(t);if(changed&&t==='pastel')applyPastelPreset();document.body.classList.toggle('text-tool-active',t==='text');document.body.classList.toggle('pigment-tool-active',['smudge','mixer'].includes(t));document.body.classList.toggle('shape-tool-active',['rect','roundrect','ellipse'].includes(t));
  for(const [id,b] of toolButtons)b.classList.toggle('active',id===t);
  for(const g of TOOL_GROUPS){const ui=toolGroups.get(g.id),active=g.tools.includes(t);ui.button.classList.toggle('active',active);if(active){ui.selected.textContent=TOOLS.find(x=>x[0]===t)[1];ui.button.title='Strumento attivo: '+ui.selected.textContent+' — clicca per cambiare'}}
  closeToolMenus();
