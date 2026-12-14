@@ -182,7 +182,7 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
   const cell=Math.max(.7,Math.min(2.5,radius/13));
   for(let i=0;i<=count;i++){
    const t=i/count,cx=a.x+(b.x-a.x)*t,cy=a.y+(b.y-a.y)*t;
-   const particles=Math.min(145,Math.max(20,Math.ceil(radius*radius*(isCharcoal?1.18:1.00)*(.45+.55*f))));
+   const particles=Math.min(compressed?260:180,Math.max(24,Math.ceil(radius*radius*(compressed?2.2:1.5)*(.45+.55*f))));
    for(let j=0;j<particles;j++){
     const seed=Math.floor(cx*3.7+cy*9.1+i*97+j*131);
     const rad=Math.sqrt(hash(seed))*radius,ang=hash(seed+13)*Math.PI*2;
@@ -194,10 +194,10 @@ export function strokeSegment(ctx,a,b,{tool,color,size,opacity,hardness,knifeSha
     const coverage=clamp((.68+.30*f)*(1-g*.43)+.12+(compressed?.12:-.06)+(paper==='rough'?-.09:paper==='fine'?.07:0),0,1);
     if(tooth>coverage||fiber<g*.20)continue;
     const edge=Math.pow(Math.max(0,1-rad/radius),.35+(1-h)*.85);
-    const alpha=clamp(opacity*(.35+.65*f)*(compressed?.66:.36)*(side?.65:1)*(.52+.48*tooth)*(.42+.58*edge)*Math.pow(pressure,1.55),0,.95);
+    const alpha=clamp(opacity*(.35+.65*f)*(compressed?1.15:.60)*(side?.85:1)*(.52+.48*tooth)*(.42+.58*edge)*Math.pow(pressure,1.55),0,.95);
     if(alpha<.006)continue;
     ctx.globalAlpha=alpha;
-    const speck=cell*(compressed?.8:1.15)*(.75+.65*hash(seed+37));
+    const speck=cell*(compressed?1.15:1.2)*(.75+.65*hash(seed+37));
     ctx.fillRect(x-speck/2,y-speck/2,speck,speck*(isCharcoal?.70:1.05));
    }
   }
