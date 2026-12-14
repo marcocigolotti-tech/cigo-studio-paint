@@ -1,5 +1,5 @@
 
-import {strokeSegment} from './brushes.js?v=665r15';
+import {strokeSegment} from './brushes.js?v=665r151';
 import {pigmentStroke} from './pigment.js?v=624';
 import {validateProject} from './project.js?v=601';
 (()=>{'use strict';
@@ -61,10 +61,17 @@ const TOOL_GROUPS=[
 const toolGroups=new Map(), toolButtons=new Map();
 let openGroup=null;
 function closeToolMenus(){for(const g of toolGroups.values()){g.menu.hidden=true;g.button.setAttribute('aria-expanded','false')}openGroup=null}
-function setTool(t){$('charcoalOptions').hidden=t!=='charcoal';$('graphiteGradeBox').hidden=t!=='pencil';$('pickOptions').hidden=t!=='pick';if($('knifeOptions'))$('knifeOptions').hidden=t!=='knife';if($('markerOptions'))$('markerOptions').hidden=t!=='marker';if($('inkOptions'))$('inkOptions').hidden=t!=='ink';if($('oilOptions'))$('oilOptions').hidden=t!=='oil';$('waterOptions').hidden=t!=='watercolor';$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
- if(gesture)finishGesture(gesture.prev);
+function applyDryPreset(t){const graphiteGrades={
+ '2H':{flow:34,grain:64,hardness:95,opacity:75},
+ 'HB':{flow:64,grain:52,hardness:80,opacity:95},
+ '2B':{flow:82,grain:44,hardness:65,opacity:100},
+ '4B':{flow:92,grain:39,hardness:55,opacity:100},
+ '6B':{flow:100,grain:34,hardness:45,opacity:100}
+};
+const p=t==='pencil'?graphiteGrades[$('graphiteGrade').value]:$('charcoalType').value==='compressed'?{flow:100,grain:35,hardness:65,opacity:100}:{flow:88,grain:58,hardness:45,opacity:100};if(!p)return;for(const [id,value] of [['paintFlow',p.flow],['paintGrain',p.grain],['hardness',p.hardness],['opacity',p.opacity]]){$(id).value=value;$(id+'Label').textContent=value+'%'}}
+function setTool(t){const changed=t!==tool;if(gesture)finishGesture(gesture.prev);$('charcoalOptions').hidden=t!=='charcoal';$('graphiteGradeBox').hidden=t!=='pencil';$('pickOptions').hidden=t!=='pick';if($('knifeOptions'))$('knifeOptions').hidden=t!=='knife';if($('markerOptions'))$('markerOptions').hidden=t!=='marker';if($('inkOptions'))$('inkOptions').hidden=t!=='ink';if($('oilOptions'))$('oilOptions').hidden=t!=='oil';$('waterOptions').hidden=t!=='watercolor';$('wandOptions').hidden=t!=='wand';if(t!==tool){polygonPoints=[];polygonHover=null;drawOverlay()}
  if(!TOOLS.some(x=>x[0]===t))return;
- tool=t;document.body.classList.toggle('text-tool-active',t==='text');document.body.classList.toggle('pigment-tool-active',['smudge','mixer'].includes(t));document.body.classList.toggle('shape-tool-active',['rect','roundrect','ellipse'].includes(t));
+ tool=t;if(changed&&['pencil','charcoal'].includes(t))applyDryPreset(t);document.body.classList.toggle('text-tool-active',t==='text');document.body.classList.toggle('pigment-tool-active',['smudge','mixer'].includes(t));document.body.classList.toggle('shape-tool-active',['rect','roundrect','ellipse'].includes(t));
  for(const [id,b] of toolButtons)b.classList.toggle('active',id===t);
  for(const g of TOOL_GROUPS){const ui=toolGroups.get(g.id),active=g.tools.includes(t);ui.button.classList.toggle('active',active);if(active){ui.selected.textContent=TOOLS.find(x=>x[0]===t)[1];ui.button.title='Strumento attivo: '+ui.selected.textContent+' — clicca per cambiare'}}
  closeToolMenus();
@@ -332,21 +339,8 @@ $('scaleUp').onclick=()=>transformSelection('large');
 function updateShapeSample(){const mode=$('fillShape').value,s=$('shapeSample');s.style.background=mode==='outline'?'transparent':$('shapeFillColor').value;s.style.borderColor=mode==='fill'?'transparent':$('shapeOutlineColor').value;}for(const id of ['fillShape','shapeFillColor','shapeOutlineColor']){ $(id).addEventListener('input',updateShapeSample);$(id).addEventListener('change',updateShapeSample);}updateShapeSample();
 const fillOption=$('fillShape').closest('.field');fillOption.classList.remove('advanced');fillOption.classList.add('shape-options');$('tools').insertAdjacentElement('afterend',fillOption);
 for(const id of ['pigmentStrength','pigmentSoftness','smudgeGrain','smudgePickup']){const input=$(id),output=$(id+'Label');input.addEventListener('input',()=>{output.textContent=input.value+'%'});output.textContent=input.value+'%'}
-const graphiteGrades={
- '2H':{flow:34,grain:64,hardness:95,opacity:75},
- 'HB':{flow:64,grain:52,hardness:80,opacity:95},
- '2B':{flow:82,grain:44,hardness:65,opacity:100},
- '4B':{flow:92,grain:39,hardness:55,opacity:100},
- '6B':{flow:100,grain:34,hardness:45,opacity:100}
-};
-$('graphiteGrade').addEventListener('change',e=>{
- const p=graphiteGrades[e.target.value];if(!p)return;
- setTool('pencil');
- for(const [id,value] of [['paintFlow',p.flow],['paintGrain',p.grain],['hardness',p.hardness],['opacity',p.opacity]]){
-  $(id).value=value;$(id+'Label').textContent=value+'%';
- }
- say('Matita '+e.target.value+' · grafite regolata');
-});
+$('graphiteGrade').addEventListener('change',()=>applyDryPreset('pencil'));
+$('charcoalType').addEventListener('change',()=>applyDryPreset('charcoal'));
 for(const id of ['strokeStabilizer','penPressure']){$(id).addEventListener('input',e=>$(id+'Label').textContent=e.target.value+'%')}
 $('mode').onchange=modeChange;$('fit').onclick=fit;$('zoomIn').onclick=()=>{zoom=Math.min(3,zoom*1.25);setupStage();render()};$('zoomOut').onclick=()=>{zoom=Math.max(.1,zoom/1.25);setupStage();render()};for(let id of ['size','opacity','hardness','paintFlow','paintGrain','penTilt'])$(id).oninput=e=>{$(id+'Label').textContent=e.target.value+(id==='size'?' px':'%')};document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const p=b.dataset.preset;setTool(p==='charcoal'?'charcoal':p==='soft'?'brush':p==='spray'?'air':p==='pastel'?'pastel':'marker');$('size').value=p==='charcoal'?24:p==='pastel'?44:p==='soft'?38:p==='spray'?52:18;$('hardness').value=p==='soft'?15:p==='charcoal'?55:p==='pastel'?42:75;$('opacity').value=p==='soft'?42:p==='charcoal'?90:p==='pastel'?100:85;$('paintFlow').value=p==='charcoal'?72:p==='pastel'?92:p==='soft'?55:80;$('paintGrain').value=p==='charcoal'?82:p==='pastel'?48:25;for(const id of ['paintFlow','paintGrain'])$(id+'Label').textContent=$(id).value+'%';for(const id of ['size','hardness','opacity'])$(id+'Label').textContent=$(id).value+(id==='size'?' px':'%');say('Preset '+b.textContent) }));$('help').onclick=()=>window.openCigoGuide?.();
 document.addEventListener('keydown',e=>{if($('privacyDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;let ctrl=e.ctrlKey||e.metaKey;if(ctrl&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject()}else if(ctrl&&e.key.toLowerCase()==='z'){e.preventDefault();undoRedo(e.shiftKey?1:-1)}else if(ctrl&&e.key.toLowerCase()==='y'){e.preventDefault();undoRedo(1)}else if(!ctrl&&e.key.toLowerCase()==='b')setTool('brush');else if(!ctrl&&e.key.toLowerCase()==='e')setTool('eraser');else if(!ctrl&&e.key.toLowerCase()==='v')setTool('move')});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
