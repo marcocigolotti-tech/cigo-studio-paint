@@ -24,6 +24,9 @@
 <script src="js/app.js?v=665r183" type="module"></script><script defer="True" src="js/panels.js?v=632"></script><script defer src="js/custom-presets.js?v=632"></script><script defer src="js/guide.js?v=640"></script><script defer src="js/context-help.js?v=641"></script><script defer src="js/rulers-guides.js?v=646"></script><style>#facePrivacyDialog{background:#202d3d;color:#eef4ff;width:min(850px,94vw);max-height:90vh;overflow:auto;border:1px solid #789;border-radius:12px}#facePrivacyPreview{max-width:100%;height:auto;touch-action:none}#faceList>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}#facePrivacyDialog::backdrop{background:#0009}</style><dialog id="facePrivacyDialog"><h2>Privacy volti intelligente</h2><p id="faceMessage" role="status"></p><button id="faceDetect">Rileva volti</button><button id="faceManual">Aggiungi manualmente</button><div><label>Forma <select id="faceShape"><option value="anatomical">Anatomica</option><option value="oval">Ovale</option><option value="rect">Rettangolare</option></select></label><label>Metodo <select id="faceMethod"><option value="pixel">Pixelatura</option><option value="blur">Sfocatura</option><option value="solid">Copertura opaca</option></select></label><input id="faceColor" type="color" value="#202020" aria-label="Colore copertura"></div><label>Dimensione pixel / sfocatura (4–100 px) <input id="facePixel" type="range" min="4" max="100" value="20"></label><label>Ampliamento (0–60%) <input id="faceMargin" type="range" min="0" max="60" value="20"></label><label><input id="faceBefore" type="checkbox"> Mostra originale</label><div><canvas id="facePrivacyPreview"></canvas></div><div id="faceList"></div><p>Verifica tutti i volti. Per maggiore riservatezza usa copertura opaca e esporta PNG/JPEG, non il progetto modificabile.</p><button id="faceApply" disabled>Applica su nuovo livello</button><button id="faceClose">Chiudi / annulla</button></dialog><!-- Schermata di benvenuto natalizia: indipendente dall'avviso privacy -->
 <style>
 #cigoChristmas{color-scheme:light;box-sizing:border-box;width:min(1000px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;padding:0;border:1px solid #c9d6e5;border-radius:20px;background:#fffdf7;color:#102b51;box-shadow:0 24px 80px #0008;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+/* Protezione locale della schermata di benvenuto; non modifica gli strumenti di disegno. */
+#cigoChristmas,#cigoChristmas *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cigoChristmas img{-webkit-user-drag:none;pointer-events:none}
 #cigoChristmas::backdrop{background:#0b1524d9}
 #cigoChristmas .christmas-title{padding:20px 24px 16px;text-align:center;background:linear-gradient(115deg,#07346c,#145ba8 65%,#0b397a);color:white;border-bottom:4px solid #e8b645}
 #cigoChristmas h1{font-size:clamp(28px,5.2vw,56px);line-height:1.04;font-weight:900;letter-spacing:-.04em;margin:0;color:white}
@@ -54,7 +57,7 @@
 <dialog id="cigoChristmas" aria-labelledby="cigoChristmasTitle">
 <div class="christmas-title"><h1 id="cigoChristmasTitle">CIGO STUDIO <em>Paint</em></h1><p>Disegna, colora e crea come un vero artista!</p></div>
 <div class="christmas-body">
-<div class="christmas-portrait"><img src="natale-marco.webp" alt="Il Prof. Marco Cigolotti in versione Babbo Natale" width="512" height="512"><div class="christmas-greeting">Buone feste<br>a tutti!</div></div>
+<div class="christmas-portrait"><img draggable="false" src="natale-marco.webp" alt="Il Prof. Marco Cigolotti in versione Babbo Natale" width="512" height="512"><div class="christmas-greeting">Buone feste<br>a tutti!</div></div>
 <div class="christmas-content">
 <p class="christmas-description"><strong>CIGO STUDIO Paint</strong> è un'applicazione di disegno digitale pensata per la scuola, semplice, completa e gratuita.</p>
 <div class="christmas-feature"><span class="christmas-icon" aria-hidden="true">🎨</span><div><strong>Strumenti artistici realistici</strong><p>Matite, carboncino, pastelli, acquerello, pittura a olio e molto altro.</p></div></div>
@@ -62,11 +65,18 @@
 <div class="christmas-feature"><span class="christmas-icon" aria-hidden="true">🌈</span><div><strong>Per la didattica e la creatività</strong><p>Ideale per esercitazioni, progetti artistici e attività in classe.</p></div></div>
 <button type="button" id="cigoChristmasContinue">Apri il programma ›</button>
 </div></div>
-<div class="christmas-credits"><div>Ideato e realizzato dal<br><strong>Prof. Marco Cigolotti</strong><small>Docente di Arte e Immagine · Creato con il supporto di intelligenza artificiale</small></div><div class="christmas-brand"><img src="logo.png?v=3" alt="Stemma CIGO STUDIO"><strong>CIGO STUDIO</strong></div></div>
+<div class="christmas-credits"><div>Ideato e realizzato dal<br><strong>Prof. Marco Cigolotti</strong><small>Docente di Arte e Immagine · Creato con il supporto di intelligenza artificiale</small></div><div class="christmas-brand"><img draggable="false" src="logo.png?v=3" alt="Stemma CIGO STUDIO"><strong>CIGO STUDIO</strong></div></div>
 </dialog>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
   const dialog=document.getElementById('cigoChristmas'), button=document.getElementById('cigoChristmasContinue');
+  // Limita le protezioni al dialogo natalizio, senza bloccare i gesti di scorrimento.
+  for(const type of ['contextmenu','dragstart','copy','selectstart']){
+    dialog.addEventListener(type,e=>e.preventDefault());
+  }
+  dialog.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault();
+  });
   button.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close()});
   dialog.showModal();
